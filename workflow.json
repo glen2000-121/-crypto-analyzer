@@ -1,0 +1,505 @@
+{
+  "name": "Crypto Signal Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        -32
+      ],
+      "id": "a4e561b8-a3cf-4cd5-8e4a-96a6ea120465",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f94327c7-8fb7-4449-b5e7-4aa847cf4f8b",
+              "leftValue": "={{ $json.signal }}",
+              "rightValue": "=BUY",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "d7cb2f10-b3b9-420f-9650-fac0dc2b290d",
+              "leftValue": "={{ $json.signal }}",
+              "rightValue": "SELL",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "looseTypeValidation": "={{ false }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1312,
+        -48
+      ],
+      "id": "e72df23c-d037-42b1-b98d-b79debe3fa25",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "https://api.twelvedata.com/time_series?symbol=BTC/USD&interval=1h&apikey=YOUR_TWELVEDATA_API_KEY",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        -160
+      ],
+      "id": "ae4485d8-424a-47c7-9d0c-74e9a6929b74",
+      "name": "BTC/USD"
+    },
+    {
+      "parameters": {
+        "url": "https://api.twelvedata.com/time_series?symbol=ETH/USD&interval=1h&outputsize=10&apikey=YOUR_TWELVEDATA_API_KEY",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        160
+      ],
+      "id": "aa86fe3a-6899-42cb-a2cf-19790b8b6eb9",
+      "name": "ETH/USD"
+    },
+    {
+      "parameters": {
+        "url": "https://api.twelvedata.com/time_series?symbol=XRP/USD&interval=1h&outputsize=10&apikey=YOUR_TWELVEDATA_API_KEY",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        304
+      ],
+      "id": "22bc4c61-0353-40ff-89fa-bebc0f1a5a4c",
+      "name": "XRP/USD"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        800,
+        224
+      ],
+      "id": "d1b8ed63-7edc-4119-97cb-88a13104f68b",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "YOUR_GROQ_CREDENTIAL_ID",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        96
+      ],
+      "id": "3038a72c-759a-4d8c-be47-0c2a79d12cd7",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.all();\nconst formatted = data.map(item => {\n  const candles = item.json.values || item.json;\n  return Array.isArray(candles) ? candles.map(c => ({\n    datetime: c.datetime,\n    open: c.open,\n    high: c.high,\n    low: c.low,\n    close: c.close,\n    volume: c.volume\n  })) : candles;\n}).flat();\nreturn [{ json: { pair: \"BTC/USD\", data: JSON.stringify(formatted) } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        -160
+      ],
+      "id": "fad1965f-e87e-407e-9d94-be8054f15a89",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.all();\nconst formatted = data.map(item => {\n  const candles = item.json.values || item.json;\n  return Array.isArray(candles) ? candles.map(c => ({\n    datetime: c.datetime,\n    open: c.open,\n    high: c.high,\n    low: c.low,\n    close: c.close,\n    volume: c.volume\n  })) : candles;\n}).flat();\nreturn [{ json: { pair: \"SOL/USD\", data: JSON.stringify(formatted) } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -16
+      ],
+      "id": "e9ef0791-9c5f-41c8-be21-5a570e9217d9",
+      "name": "Code in JavaScript2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.all();\nconst formatted = data.map(item => {\n  const candles = item.json.values || item.json;\n  return Array.isArray(candles) ? candles.map(c => ({\n    datetime: c.datetime,\n    open: c.open,\n    high: c.high,\n    low: c.low,\n    close: c.close,\n    volume: c.volume\n  })) : candles;\n}).flat();\nreturn [{ json: { pair: \"ETH/USD\", data: JSON.stringify(formatted) } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        128
+      ],
+      "id": "d579ab06-16db-4672-bed3-2887dc7b080f",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.all();\nconst formatted = data.map(item => {\n  const candles = item.json.values || item.json;\n  return Array.isArray(candles) ? candles.map(c => ({\n    datetime: c.datetime,\n    open: c.open,\n    high: c.high,\n    low: c.low,\n    close: c.close,\n    volume: c.volume\n  })) : candles;\n}).flat();\nreturn [{ json: { pair: \"XRP/USD\", data: JSON.stringify(formatted) } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        288
+      ],
+      "id": "bee88cf9-ec0f-452d-ba3b-6b3a0371d31c",
+      "name": "Code in JavaScript4"
+    },
+    {
+      "parameters": {
+        "fromEmail": "your-email@example.com",
+        "toEmail": "your-email@example.com",
+        "subject": "=Crypto Signal Alert 🚀",
+        "html": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 10px;\">\n  \n  <h2 style=\"text-align: center; color: #333;\">📈 Trading Signal Alert</h2>\n  \n  <div style=\"background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 15px;\">\n    <p><strong>📊 Pair:</strong> {{ $json.pair }}</p>\n    <p><strong>📡 Signal:</strong> {{ $json.signal }}</p>\n    <p><strong>🎯 Confidence:</strong> {{ $json.confidence }}%</p>\n  </div>\n\n  <div style=\"background: #f0f8ff; padding: 15px; border-radius: 8px; margin-bottom: 15px;\">\n    <p><strong>💰 Entry Zone:</strong> {{ $json.entry_zone }}</p>\n    <p><strong>🛑 Stop Loss:</strong> {{ $json.stop_loss }}</p>\n    <p><strong>✅ Take Profit:</strong> {{ $json.take_profit }}</p>\n  </div>\n\n  <div style=\"background: #fffbe6; padding: 15px; border-radius: 8px; margin-bottom: 15px;\">\n    <p><strong>🧠 Analysis:</strong> {{ $json.reasoning }}</p>\n  </div>\n\n  <div style=\"text-align: center; padding: 15px; border-radius: 8px; background: {{ $json.signal === 'BUY' ? '#e6ffe6' : '#ffe6e6' }};\">\n    <h2 style=\"color: {{ $json.signal === 'BUY' ? 'green' : 'red' }}; margin: 0;\">\n      {{ $json.signal === 'BUY' ? '🟢 BUY — YES, INVEST NOW' : '🔴 SELL — YES, SELL NOW' }}\n    </h2>\n  </div>\n\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1456,
+        -160
+      ],
+      "id": "3113c45d-be56-413c-8d0f-5b0d1846736e",
+      "name": "Send an Email",
+      "webhookId": "5c1156b7-3c49-4b0c-9e35-31256c82b992",
+      "credentials": {
+        "smtp": {
+          "id": "YOUR_SMTP_CREDENTIAL_ID",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a trading signal analyzer. You will receive OHLCV data for a crypto pair.\nAnalyze the data and respond with ONLY a valid JSON object:\n{\n  \"pair\": \"{{ $json.pair }}\",\n  \"signal\": \"BUY/SELL/HOLD\",\n  \"confidence\": 0-100,\n  \"entry_zone\": \"price range\",\n  \"stop_loss\": \"price\",\n  \"take_profit\": \"price\",\n  \"reasoning\": \"brief explanation\"\n}\nData to analyze:\n{{ $json.data }}\nRules:\n- Use the EXACT pair name provided above\n- No explanation, no markdown, JSON only",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        864,
+        -32
+      ],
+      "id": "817ac27d-bebb-49a2-8d97-609cffd0201b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "url": "https://api.twelvedata.com/time_series?symbol=SOL/USD&interval=1h&apikey=YOUR_TWELVEDATA_API_KEY",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "131d02a3-6a5b-4496-a835-4d4f1ed35453",
+      "name": "SOL/USD"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "97fb84a2-52be-4315-877c-2aea77280182",
+              "name": "pair",
+              "value": "={{ $json.output.match(/\"pair\":\\s*\"([^\"]+)\"/)[1] }}",
+              "type": "string"
+            },
+            {
+              "id": "090035b8-d256-4d79-aec7-b5f9b10d4aec",
+              "name": "signal",
+              "value": "={{ $json.output.match(/\"signal\":\\s*\"([^\"]+)\"/)[1] }}",
+              "type": "string"
+            },
+            {
+              "id": "95da1d5a-d51b-498d-aa3b-23f34e2fbda3",
+              "name": "confidence",
+              "value": "={{ $json.output.match(/\"confidence\":\\s*(\\d+)/)[1] }}",
+              "type": "number"
+            },
+            {
+              "id": "4ef516ce-598b-4c49-81f8-d53d41f2a0af",
+              "name": "entry_zone",
+              "value": "={{ $json.output.match(/\"entry_zone\":\\s*\"([^\"]+)\"/)[1] }}",
+              "type": "string"
+            },
+            {
+              "id": "5ef521c1-2625-41a4-a072-eb09f5e72440",
+              "name": "stop_loss",
+              "value": "={{ $json.output.match(/\"stop_loss\":\\s*\"([^\"]+)\"/)[1] }}",
+              "type": "string"
+            },
+            {
+              "id": "10d96890-a143-4102-b301-22d0e2a0dbe5",
+              "name": "take_profit",
+              "value": "={{ $json.output.match(/\"take_profit\":\\s*\"([^\"]+)\"/)[1] }}",
+              "type": "string"
+            },
+            {
+              "id": "c6ca6fa5-e6a0-4033-b004-07908bb3590f",
+              "name": "reasoning",
+              "value": "={{ $json.output.match(/\"reasoning\":\\s*\"([^\"]+)\"/)[1] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1168,
+        -48
+      ],
+      "id": "fc99fea8-aedf-4043-9fc2-eba151a64650",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "numberInputs": 4
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        704,
+        -64
+      ],
+      "id": "01349b2a-3bed-4fc4-83bb-e166f3cbe739",
+      "name": "Merge"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "SOL/USD",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "BTC/USD",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "ETH/USD",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "XRP/USD",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BTC/USD": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ETH/USD": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "XRP/USD": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript4": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SOL/USD": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
